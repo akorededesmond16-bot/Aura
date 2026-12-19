@@ -70,7 +70,14 @@ Deno.serve(async (req: Request) => {
   const recentResponse = await fetch(recentUrl, { headers });
   if (recentResponse.ok) {
     const recent = await recentResponse.json();
-    if (Array.isArray(recent) && recent.length >= 5) return json({ error: "AURA task planning is temporarily rate-limited. Please wait one minute." }, 429);
+    if (Array.isArray(recent) && recent.length >= 3) return json({ error: "AURA task planning is temporarily rate-limited. Please wait one minute." }, 429);
+  }
+  const dailySince = new Date(Date.now() - 86_400_000).toISOString();
+  const dailyUrl = supabaseUrl + "/rest/v1/aura_activity_logs?workspace_id=eq." + encodeURIComponent(workspaceId) + "&actor_id=eq." + encodeURIComponent(user.id) + "&event_type=eq.task.plan_created&created_at=gte." + encodeURIComponent(dailySince) + "&select=id&limit=30";
+  const dailyResponse = await fetch(dailyUrl, { headers });
+  if (dailyResponse.ok) {
+    const daily = await dailyResponse.json();
+    if (Array.isArray(daily) && daily.length >= 30) return json({ error: "AURA has reached the daily planning limit for this workspace." }, 429);
   }
 
   const order = (env("AI_PROVIDER_ORDER") || "openai,anthropic,gemini").split(",").map((x) => x.trim().toLowerCase()).filter((x): x is Provider => ["openai", "anthropic", "gemini"].includes(x));
@@ -96,7 +103,7 @@ Deno.serve(async (req: Request) => {
 
   const agentResponse = await fetch(supabaseUrl + "/rest/v1/aura_agents?workspace_id=eq." + encodeURIComponent(workspaceId) + "&select=id,agent_type", { headers });
   const agents = agentResponse.ok ? await agentResponse.json() : [];
-  const agentIds = new Map((agents || []).map((a: { id: string; agent_type: string }) => [a.agent_type, a.id]));
+  const agentIds = new Map<string, string>((agents || []).map((a: { id: string; agent_type: string }) => [a.agent_type, a.id] as [string, string]));
   const steps = plan.steps.map((s, i) => ({ task_id: taskId, agent_id: agentIds.get(s.agent) || agentIds.get("orchestrator") || null, step_number: i + 1, title: s.title, instructions: s.instructions, status: "pending", input_data: {}, output_data: {} }));
   const stepsResponse = await fetch(supabaseUrl + "/rest/v1/aura_task_steps", { method: "POST", headers, body: JSON.stringify(steps) });
   if (!stepsResponse.ok) {
