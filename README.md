@@ -1,31 +1,26 @@
 # AURA — Autonomous Intelligence
 
-AURA is an early-stage web application prototype for planning and supervising AI-assisted work.
+Early-stage command centre for planning and supervising AI-assisted work.
 
-## Included
-- Responsive Next.js dashboard
-- Goal intake and local task queue
-- Orchestrator and specialist-agent interface
-- Simulated approvals and task status
-- Safety notice explaining that external actions are not connected
+## Implemented
+- Responsive Next.js dashboard prototype.
+- Supabase email/password sign-in and sign-up foundation.
+- Private workspace creation and listing.
+- AURA database tables for workspaces, members, agents, tasks, task steps, approvals, activity logs, integration metadata and preferences.
+- Row Level Security on all AURA tables; membership helper functions are in a non-exposed schema.
+- Existing non-AURA application tables were left untouched.
 
-## Run locally
-1. Install Node.js 20 or later.
-2. Clone this repository.
-3. Run `npm install`.
-4. Run `npm run dev`.
-5. Open http://localhost:3000.
+## Local setup
+1. Use Node.js 20 or later.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local` and add the Supabase publishable key.
+4. Run `npm run dev` and open http://localhost:3000.
 
-## Current limitations
-This is a frontend prototype. It does not yet connect to a live AI model, browse websites, send messages, persist user data, or execute external actions. Task queue and approval interactions are local UI state only.
+## Deployment preparation
+Import this repository into Vercel and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Configure Supabase Auth Site URL and allowed redirect URLs for the deployed domain. Run `npm run typecheck` and `npm run build` before production.
 
-## Planned milestones
-1. Add authentication and database persistence.
-2. Connect a server-side AI provider and orchestrator.
-3. Add a permission-aware tool gateway.
-4. Add browser and communication integrations with approval controls.
-5. Add audit logs, budgets, pause/cancel controls and verification.
-6. Build the mobile application.
+## Not yet implemented
+Live model orchestration, persistent task execution, browser automation, outbound messaging, mobile client, billing, rate limiting and production monitoring are not connected. Dashboard task interactions remain prototype-only. Integration records store metadata only, never credentials. Consequential external actions must require explicit permission and human approval.
 
 ## Security
-Never commit API keys, passwords, access tokens, or other secrets. Keep credentials in server-side environment variables.
+Never commit `.env.local`, passwords, API tokens or service-role keys. Keep secrets server-side. Treat website and email content as untrusted input. Review RLS policies before adding endpoints or tables.
