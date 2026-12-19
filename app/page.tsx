@@ -1,67 +1,64 @@
-"use client";
+import Link from "next/link";
+import { Activity, ArrowRight, Bot, BrainCircuit, CheckCircle2, ChevronRight, CircleHelp, Command, Globe2, LockKeyhole, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import { submitObjective } from "./actions";
 
-import { useState } from "react";
-import { Activity, ArrowUpRight, Bot, Check, ChevronDown, CircleHelp, Clock3, Command, Compass, FileText, Globe2, LockKeyhole, Menu, MoreHorizontal, Plus, Search, Send, Settings2, ShieldCheck, Sparkles, Workflow, X } from "lucide-react";
-
-type Task = { id: number; title: string; status: "Running" | "Awaiting approval" | "Completed"; agent: string };
-const startingTasks: Task[] = [
-  { id: 1, title: "Prepare market research brief", status: "Running", agent: "Research Agent" },
-  { id: 2, title: "Draft supplier outreach email", status: "Awaiting approval", agent: "Communication Agent" },
-  { id: 3, title: "Organise project requirements", status: "Completed", agent: "Planner Agent" }
-];
-const agents = [
-  { name: "Orchestrator", detail: "Plans and coordinates tasks", icon: Command, state: "Online" },
-  { name: "Research", detail: "Finds and analyses information", icon: Compass, state: "Online" },
-  { name: "Browser", detail: "Works with approved websites", icon: Globe2, state: "Standby" },
-  { name: "Communications", detail: "Prepares messages for review", icon: Send, state: "Standby" }
+const examples = [
+  { label: "Research and report", prompt: "Research the leading competitors in my market, compare their offers and prepare a concise report with sources." },
+  { label: "Plan a business workflow", prompt: "Design a step-by-step customer onboarding workflow for my business, identify the tools needed and prepare the implementation checklist." },
+  { label: "Prepare outreach", prompt: "Identify the information needed to qualify potential business leads and draft personalised outreach messages for my review." }
 ];
 
-export default function Home() {
-  const [goal, setGoal] = useState("");
-  const [tasks, setTasks] = useState(startingTasks);
-  const [notice, setNotice] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
-  function submitGoal() {
-    if (!goal.trim()) return;
-    setTasks(current => [{ id: Date.now(), title: goal.trim(), status: "Running", agent: "Orchestrator" }, ...current]);
-    setGoal("");
-    setNotice("Goal added to the local prototype queue.");
-  }
-  function approve(id: number) {
-    setTasks(current => current.map(task => task.id === id ? { ...task, status: "Completed" } : task));
-    setNotice("Approval recorded in this prototype. No external action was performed.");
-  }
-  const running = tasks.filter(t => t.status === "Running").length;
-  const waiting = tasks.filter(t => t.status === "Awaiting approval").length;
-  const done = tasks.filter(t => t.status === "Completed").length;
-  return <main className="shell">
-    <aside className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
-      <div className="brand"><div className="brand-mark"><Sparkles size={19}/></div><div><b>AURA</b><small>INTELLIGENCE SYSTEM</small></div><button className="mobile-close" onClick={() => setMenuOpen(false)}><X size={18}/></button></div>
-      <div className="workspace"><div className="workspace-avatar">A</div><div><b>Personal workspace</b><small>Prototype environment</small></div><ChevronDown size={15}/></div>
-      <div className="nav-label">WORKSPACE</div><nav>
-        <a className="nav-item active"><Command size={17}/> Overview</a><a className="nav-item"><Workflow size={17}/> Tasks <span className="nav-count">{tasks.length}</span></a><a className="nav-item"><Bot size={17}/> Agent team</a><a className="nav-item"><ShieldCheck size={17}/> Approvals <span className="dot"/></a><a className="nav-item"><Activity size={17}/> Activity</a>
-      </nav>
-      <div className="nav-label second-label">PREFERENCES</div><nav><a className="nav-item"><Settings2 size={17}/> Settings</a><a className="nav-item"><CircleHelp size={17}/> Help centre</a></nav>
-      <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Bot size={16}/></div><b>Prototype mode</b><p>Connect an AI provider and backend to enable live execution.</p><div className="plan-progress"><span/></div><small>Development stage 01 / 06</small></div><div className="profile"><div className="profile-avatar">A</div><div><b>Workspace owner</b><small>Personal account</small></div><MoreHorizontal size={18}/></div></div>
-    </aside>
-    <section className="main">
-      <header className="topbar"><button className="mobile-menu" onClick={() => setMenuOpen(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>Overview</b></div><div className="top-actions"><button className="icon-btn"><Search size={17}/></button><button className="icon-btn"><CircleHelp size={17}/></button><div className="top-avatar">A</div></div></header>
-      <div className="content">
-        <div className="welcome-row"><div><div className="eyebrow"><span className="live-dot"/> YOUR AI COMMAND CENTRE</div><h1>Good to see you.</h1><p className="subheading">What would you like AURA to work on today?</p></div><button className="date-pill"><Clock3 size={14}/> Personal workspace <ChevronDown size={14}/></button></div>
-        <section className="hero-card"><div className="hero-content"><div className="hero-kicker"><Sparkles size={14}/> AURA ORCHESTRATOR</div><h2>Turn your goals into<br/><span>coordinated action.</span></h2><p>Describe an outcome. AURA will help break it into steps and coordinate the right agents.</p><div className="goal-box"><textarea value={goal} onChange={e => setGoal(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submitGoal(); } }} placeholder="Describe a goal for AURA..."/><button onClick={submitGoal} disabled={!goal.trim()}>Plan task <ArrowUpRight size={17}/></button></div><div className="hero-foot"><span><LockKeyhole size={12}/> You stay in control of external actions</span><span>Press Enter to submit</span></div></div><div className="hero-visual"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="core"><Sparkles size={32}/></div><div className="satellite sat-a"><Bot size={17}/></div><div className="satellite sat-b"><Globe2 size={17}/></div><div className="satellite sat-c"><FileText size={17}/></div></div></section>
-        {notice && <div className="notice"><Check size={15}/>{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
-        <div className="section-heading"><div><h3>Workspace pulse</h3><p>A quick look at what is happening across your workspace.</p></div><button className="text-button">View activity <ArrowUpRight size={14}/></button></div>
-        <div className="stats-grid">
-          <div className="stat-card"><div className="stat-top"><span>Active tasks</span><span className="stat-icon purple"><Workflow size={17}/></span></div><div className="stat-number">{String(running).padStart(2,"0")}</div><small>Local prototype queue</small></div>
-          <div className="stat-card"><div className="stat-top"><span>Awaiting approval</span><span className="stat-icon amber"><ShieldCheck size={17}/></span></div><div className="stat-number">{String(waiting).padStart(2,"0")}</div><small>Actions requiring review</small></div>
-          <div className="stat-card"><div className="stat-top"><span>Available agents</span><span className="stat-icon blue"><Bot size={17}/></span></div><div className="stat-number">04</div><small>2 online · 2 on standby</small></div>
-          <div className="stat-card"><div className="stat-top"><span>Completed</span><span className="stat-icon green"><Check size={17}/></span></div><div className="stat-number">{String(done).padStart(2,"0")}</div><small>Prototype records</small></div>
+export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const params = await searchParams;
+  const errorMessage = params.error === "input"
+    ? "Enter an objective of up to 4,000 characters."
+    : params.error === "orchestration"
+      ? "AURA could not create the plan. Sign in and check that an AI provider is configured."
+      : params.error
+        ? "AURA could not prepare your workspace. Please try again."
+        : "";
+
+  return (
+    <main className="aura-shell">
+      <header className="aura-header">
+        <Link href="/" className="aura-brand"><span className="aura-brand-icon"><Sparkles size={19}/></span><span><b>AURA</b><small>AUTONOMOUS INTELLIGENCE</small></span></Link>
+        <nav className="aura-nav"><a href="#how-it-works">How it works</a><a href="#capabilities">Capabilities</a><Link href="/workspace">Workspace</Link></nav>
+        <Link className="aura-signin" href="/login">Sign in <ArrowRight size={15}/></Link>
+      </header>
+
+      <section className="aura-hero">
+        <div className="aura-hero-copy">
+          <div className="aura-eyebrow"><span/> OBJECTIVE-DRIVEN AI AGENT</div>
+          <h1>Give AURA an objective.<br/><em>Not just a command.</em></h1>
+          <p className="aura-lede">Describe the outcome you want. AURA analyses the request, breaks it into steps, chooses the right specialist roles and prepares a plan you can review.</p>
+          <div className="aura-points"><span><CheckCircle2 size={15}/> Multi-provider AI planning</span><span><CheckCircle2 size={15}/> Step-by-step task breakdown</span><span><CheckCircle2 size={15}/> Human approval boundaries</span></div>
         </div>
-        <div className="lower-grid"><section className="panel"><div className="panel-heading"><div><h3>Recent tasks</h3><p>Track your agents' work in one place.</p></div><MoreHorizontal size={19}/></div><div className="task-list">{tasks.slice(0,6).map(task => <div className="task-row" key={task.id}><div className="task-symbol"><FileText size={17}/></div><div className="task-info"><b>{task.title}</b><small>{task.agent}</small></div><div className={`status status-${task.status.toLowerCase().replaceAll(" ","-")}`}><i/>{task.status}</div>{task.status === "Awaiting approval" && <button className="approve-btn" onClick={() => approve(task.id)}>Review</button>}</div>)}</div><button className="panel-link">Open task manager <ArrowUpRight size={14}/></button></section>
-        <section className="panel"><div className="panel-heading"><div><h3>Agent team</h3><p>Your specialised AI workforce.</p></div><span className="team-count">04 AGENTS</span></div><div className="agent-list">{agents.map(agent => { const Icon = agent.icon; return <div className="agent-row" key={agent.name}><div className="agent-icon"><Icon size={17}/></div><div className="agent-info"><b>{agent.name}</b><small>{agent.detail}</small></div><span className={`agent-state ${agent.state === "Online" ? "online" : ""}`}><i/>{agent.state}</span></div>; })}</div><button className="panel-link">Manage agents <ArrowUpRight size={14}/></button></section></div>
-        <div className="safety-note"><ShieldCheck size={17}/><div><b>You're in control</b><p>This is a frontend prototype. Tasks and approvals are simulated locally; no emails are sent and no external websites are operated.</p></div><button onClick={() => setNotice("Safety information is included in the project README.")}><X size={15}/></button></div>
-        <footer>© 2026 AURA Intelligence <span>BUILT FOR CONTROLLED AUTONOMY</span></footer>
-      </div>
-    </section>
-  </main>;
+        <div className="aura-orbit-art" aria-hidden="true"><div className="aura-orbit aura-orbit-one"/><div className="aura-orbit aura-orbit-two"/><div className="aura-orbit aura-orbit-three"/><div className="aura-orbit-core"><Sparkles size={35}/></div><span className="aura-node node-one"><BrainCircuit size={18}/></span><span className="aura-node node-two"><Globe2 size={18}/></span><span className="aura-node node-three"><Workflow size={18}/></span></div>
+      </section>
+
+      <section className="aura-command-section">
+        <div className="aura-command-heading"><div><div className="aura-eyebrow">01 / NEW OBJECTIVE</div><h2>What should AURA accomplish?</h2><p>Write the desired result in your own words. Include context, constraints and what a successful result looks like.</p></div><div className="aura-secure"><LockKeyhole size={15}/> Private workspace</div></div>
+        {errorMessage && <div className="aura-error" role="alert">{errorMessage}</div>}
+        <form action={submitObjective} className="aura-composer">
+          <textarea name="goal" required maxLength={4000} rows={5} placeholder="Example: Research 15 relevant companies in the UK, compare their services, organise verified findings into a structured report and draft an individual introduction for each company. Do not send anything without my approval."/>
+          <div className="aura-composer-footer"><span><Command size={14}/> Natural-language objectives · Up to 4,000 characters</span><button type="submit">Create objective <ArrowRight size={17}/></button></div>
+        </form>
+        <div className="aura-example-heading">START WITH AN EXAMPLE</div>
+        <div className="aura-examples">{examples.map((item) => <div className="aura-example" key={item.label}><span>{item.label}</span><p>{item.prompt}</p><ChevronRight size={16}/></div>)}</div>
+      </section>
+
+      <section className="aura-capabilities" id="capabilities">
+        <div className="aura-section-title"><div className="aura-eyebrow">02 / AGENT ARCHITECTURE</div><h2>From objective to organised work.</h2></div>
+        <div className="aura-capability-grid">
+          <article><span>01</span><BrainCircuit/><h3>Understand</h3><p>Interpret the objective, context, constraints and expected deliverables.</p></article>
+          <article><span>02</span><Workflow/><h3>Plan</h3><p>Break complex goals into ordered steps and assign specialist roles.</p></article>
+          <article><span>03</span><Bot/><h3>Coordinate</h3><p>Use the configured AI provider to prepare and refine task plans.</p></article>
+          <article><span>04</span><ShieldCheck/><h3>Verify</h3><p>Keep actions reviewable and require approval before consequential external activity.</p></article>
+        </div>
+      </section>
+
+      <section className="aura-status-strip" id="how-it-works"><div><Activity size={18}/><b>Controlled execution</b></div><p>AURA turns objectives into structured, multi-step plans and keeps execution under your control. External tools and communications operate only when their integrations are configured and approved.</p><Link href="/workspace">Open task workspace <ArrowRight size={15}/></Link></section>
+      <footer className="aura-footer"><span>© 2026 AURA Intelligence</span><span>BUILT FOR CONTROLLED AUTONOMY</span><Link href="/login"><CircleHelp size={14}/> Account access</Link></footer>
+    </main>
+  );
 }
