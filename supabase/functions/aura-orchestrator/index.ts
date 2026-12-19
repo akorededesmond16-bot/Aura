@@ -47,7 +47,8 @@ Deno.serve(async (req: Request) => {
   const authorization = req.headers.get("Authorization") || "";
   if (!authorization.startsWith("Bearer ")) return json({ error: "Sign in required" }, 401);
   const supabaseUrl = env("SUPABASE_URL");
-  const namedKeys = (() => { try { return JSON.parse(env("SUPABASE_PUBLISHABLE_KEYS") || "{}"); } catch { return {}; } })();\n  const publishableKey = env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY") || namedKeys.default || Object.values(namedKeys)[0] || "";
+  const namedKeys = (() => { try { return JSON.parse(env("SUPABASE_PUBLISHABLE_KEYS") || "{}"); } catch { return {}; } })();
+  const publishableKey = env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY") || namedKeys.default || Object.values(namedKeys)[0] || "";
   if (!supabaseUrl || !publishableKey) return json({ error: "Backend is not configured" }, 500);
   const headers = { "apikey": publishableKey, "Authorization": authorization, "Content-Type": "application/json" };
   const authResponse = await fetch(supabaseUrl + "/auth/v1/user", { headers: { "apikey": publishableKey, "Authorization": authorization } });
