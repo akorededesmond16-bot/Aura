@@ -1,31 +1,32 @@
 # AURA — Autonomous Intelligence
 
-AURA is an early-stage web application prototype for planning and supervising AI-assisted work.
+AURA is an AI task-planning workspace with authenticated access, persistent task records, and a multi-provider orchestration backend.
 
-## Included
-- Responsive Next.js dashboard
-- Goal intake and local task queue
-- Orchestrator and specialist-agent interface
-- Simulated approvals and task status
-- Safety notice explaining that external actions are not connected
+## Capabilities
+- Secure email magic-link authentication through Supabase Auth.
+- Private workspace and persistent task history.
+- AI task planning through the `aura-orchestrator` Supabase Edge Function.
+- Provider fallback across configured OpenAI, Anthropic, and Gemini models.
+- Approval-first operating model: external actions are not performed by the planner.
 
-## Run locally
+## Local setup
 1. Install Node.js 20 or later.
-2. Clone this repository.
-3. Run `npm install`.
-4. Run `npm run dev`.
-5. Open http://localhost:3000.
+2. Clone this repository and run `npm install`.
+3. Copy `.env.example` to `.env.local` and add your Supabase project URL and publishable key.
+4. Configure the Supabase Edge Function secrets for at least one supported AI provider and model.
+5. Run `npm run dev`.
 
-## Current limitations
-This is a frontend prototype. It does not yet connect to a live AI model, browse websites, send messages, persist user data, or execute external actions. Task queue and approval interactions are local UI state only.
+## Required web environment variables
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase publishable key; never use a service-role key here)
 
-## Planned milestones
-1. Add authentication and database persistence.
-2. Connect a server-side AI provider and orchestrator.
-3. Add a permission-aware tool gateway.
-4. Add browser and communication integrations with approval controls.
-5. Add audit logs, budgets, pause/cancel controls and verification.
-6. Build the mobile application.
+## Required Edge Function secrets
+Configure at least one provider pair in Supabase Edge Function secrets:
+- `OPENAI_API_KEY` and `OPENAI_MODEL`
+- `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL`
+- `GEMINI_API_KEY` and `GEMINI_MODEL`
+
+Optional: `AI_PROVIDER_ORDER` (default: `openai,anthropic,gemini`).
 
 ## Security
-Never commit API keys, passwords, access tokens, or other secrets. Keep credentials in server-side environment variables.
+Never commit provider keys, service-role keys, passwords, or access tokens. Keep all privileged credentials server-side. External integrations must require explicit user approval and be independently permission-scoped.
