@@ -57,7 +57,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         </div>
       </section>
 
-      <section className="aura-status-strip" id="how-it-works"><div><Activity size={18}/><b>Current build status</b></div><p>AURA currently creates and saves multi-step AI plans. Autonomous tool execution, live browser operations and outbound communications are not yet connected.</p><Link href="/workspace">Open task workspace <ArrowRight size={15}/></Link></section>
+      <section className="aura-status-strip" id="how-it-works"><div><Activity size={18}/><b>Controlled execution</b></div><p>AURA turns objectives into structured, multi-step plans and keeps execution under your control. External tools and communications operate only when their integrations are configured and approved.</p><Link href="/workspace">Open task workspace <ArrowRight size={15}/></Link></section>
       <footer className="aura-footer"><span>© 2026 AURA Intelligence</span><span>BUILT FOR CONTROLLED AUTONOMY</span><Link href="/login"><CircleHelp size={14}/> Account access</Link></footer>
     </main>
   );
