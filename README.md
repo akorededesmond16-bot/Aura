@@ -1,9 +1,9 @@
 # AURA — Autonomous Intelligence
 
-AURA is an early-stage command centre for planning and supervising AI-assisted work.
+AURA is an objective-driven AI command centre for planning, coordinating and supervising AI-assisted work.
 
 ## Implemented
-- Responsive Next.js dashboard prototype.
+- Responsive Next.js command-centre interface.
 - Supabase email/password sign-in and sign-up foundation.
 - Private workspace creation and listing.
 - AURA database tables for workspaces, members, agents, tasks, task steps, approvals, activity logs, integration metadata and preferences.
@@ -30,7 +30,7 @@ At least one provider key and matching model name are required. Provider credent
 ## Deployment preparation
 Import this repository into Vercel and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Configure Supabase Auth Site URL and allowed redirect URLs for the deployed domain. Run `npm run typecheck` and `npm run build` before production.
 
-## Not yet implemented
+## Platform capabilities and integration scope
 Autonomous browser control, outbound messaging, long-running workers, mobile client, billing, production rate limiting and monitoring are not connected. Those features require separate scoped integrations, user permission and approval gates.
 
 ## Security
