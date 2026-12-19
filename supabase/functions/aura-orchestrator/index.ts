@@ -28,7 +28,7 @@ async function callProvider(provider: Provider, goal: string): Promise<{ steps: 
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }) });
     const d = await r.json(); if (!r.ok) throw new Error("Gemini request failed (" + r.status + ")"); text = d.candidates?.[0]?.content?.parts?.map((x: { text?: string }) => x.text || "").join("\n") || "";
   }
-  const cleaned = text.trim().replace(/^\`\`\`(?:json)?/i, "").replace(/\`\`\`$/, "").trim();
+  const cleaned = text.trim().replace(/^`{3}(?:json)?/i, "").replace(/`{3}$/, "").trim();
   const parsed = JSON.parse(cleaned);
   if (!Array.isArray(parsed.steps) || parsed.steps.length < 1 || parsed.steps.length > 5) throw new Error("Provider returned an invalid plan");
   const allowed = new Set(["research", "browser", "communications", "verification", "orchestrator"]);
