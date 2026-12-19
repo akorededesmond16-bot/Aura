@@ -1,31 +1,37 @@
 # AURA — Autonomous Intelligence
 
-AURA is an early-stage web application prototype for planning and supervising AI-assisted work.
+AURA is an early-stage command centre for planning and supervising AI-assisted work.
 
-## Included
-- Responsive Next.js dashboard
-- Goal intake and local task queue
-- Orchestrator and specialist-agent interface
-- Simulated approvals and task status
-- Safety notice explaining that external actions are not connected
+## Implemented
+- Responsive Next.js dashboard prototype.
+- Supabase email/password sign-in and sign-up foundation.
+- Private workspace creation and listing.
+- AURA database tables for workspaces, members, agents, tasks, task steps, approvals, activity logs, integration metadata and preferences.
+- Row Level Security on AURA tables.
+- Multi-provider task planning Edge Function (OpenAI, Anthropic, Gemini adapters with configurable order and fallback).
+- Authenticated workspace-scoped task creation; plans are persisted as tasks and task steps.
+- Explicit approval boundary: the model plans only; it does not send messages, browse, purchase, or perform external actions.
 
-## Run locally
-1. Install Node.js 20 or later.
-2. Clone this repository.
-3. Run `npm install`.
-4. Run `npm run dev`.
-5. Open http://localhost:3000.
+## Local setup
+1. Use Node.js 20 or later.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local` and add the Supabase publishable key.
+4. Run `npm run dev` and open http://localhost:3000.
 
-## Current limitations
-This is a frontend prototype. It does not yet connect to a live AI model, browse websites, send messages, persist user data, or execute external actions. Task queue and approval interactions are local UI state only.
+## Supabase Edge Function configuration
+Deploy `supabase/functions/aura-orchestrator/index.ts` with JWT verification enabled. Configure these secrets in Supabase Dashboard > Edge Functions > Secrets. Never commit them:
+- `OPENAI_API_KEY` and `OPENAI_MODEL`
+- `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL`
+- `GEMINI_API_KEY` and `GEMINI_MODEL`
+- Optional `AI_PROVIDER_ORDER`, for example `openai,anthropic,gemini`
 
-## Planned milestones
-1. Add authentication and database persistence.
-2. Connect a server-side AI provider and orchestrator.
-3. Add a permission-aware tool gateway.
-4. Add browser and communication integrations with approval controls.
-5. Add audit logs, budgets, pause/cancel controls and verification.
-6. Build the mobile application.
+At least one provider key and matching model name are required. Provider credentials remain server-side. AURA tries configured providers in the order specified and falls back when one fails.
+
+## Deployment preparation
+Import this repository into Vercel and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Configure Supabase Auth Site URL and allowed redirect URLs for the deployed domain. Run `npm run typecheck` and `npm run build` before production.
+
+## Not yet implemented
+Autonomous browser control, outbound messaging, long-running workers, mobile client, billing, production rate limiting and monitoring are not connected. Those features require separate scoped integrations, user permission and approval gates.
 
 ## Security
-Never commit API keys, passwords, access tokens, or other secrets. Keep credentials in server-side environment variables.
+Never commit API keys, passwords, `.env.local`, or Supabase secret keys. The Edge Function verifies the caller's Supabase session and relies on workspace RLS. Treat goal text and retrieved content as untrusted input. All consequential external actions must require explicit human approval.
